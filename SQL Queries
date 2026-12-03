@@ -1,0 +1,335 @@
+SELECT * FROM Customers;
+SELECT customer_name , city
+FROM Customers;
+
+SELECT * FROM Products;
+
+SELECT * FROM Customers
+WHERE city = 'Jaipur';
+
+
+PRAGMA table_info(Products);
+
+SELECT *
+FROM Products
+LIMIT 10;
+
+SELECT COUNT(*)
+FROM Products;
+
+SELECT unit_price, typeof(unit_price)
+FROM Products;
+
+SELECT *
+FROM Products
+WHERE CAST(unit_price AS INT) > 1000;
+
+SELECT *
+FROM Orders
+WHERE order_status = 'Delivered';
+
+SELECT *
+FROM Products
+ORDER BY CAST (unit_price AS INT) DESC;
+
+SELECT *
+FROM Products
+ORDER BY CAST (unit_price AS INT) ASC;
+
+SELECT *
+FROM Products
+ORDER BY CAST (unit_price AS INT) DESC
+LIMIT 5;
+
+UPDATE Customers
+SET state =
+    CASE
+        WHEN city = 'Jaipur' THEN 'Rajasthan'
+        WHEN city = 'Delhi' THEN 'Delhi'
+        WHEN city = 'Mumbai' THEN 'Maharashtra'
+        WHEN city = 'Pune' THEN 'Maharashtra'
+        WHEN city = 'Bengaluru' THEN 'Karnataka'
+        WHEN city = 'Hyderabad' THEN 'Telangana'
+        WHEN city = 'Kolkata' THEN 'West Bengal'
+        WHEN city = 'Ahmedabad' THEN 'Gujarat'
+        WHEN city = 'Chennai' THEN 'Tamil Nadu'
+        WHEN city = 'Lucknow' THEN 'Uttar Pradesh'
+        ELSE state
+    END;
+    
+SELECT city, state
+FROM Customers;
+
+SELECT * 
+FROM Customers
+WHERE city = 'Jaipur' OR city  = 'Delhi';
+
+SELECT *
+FROM Products
+WHERE category IN ('Electronics', 'Clothing');
+
+SELECT *
+FROM Customers
+WHERE customer_name LIKE 'A%';
+
+SELECT AVG(CAST(unit_price AS REAL)) AS Avg_Price
+FROM Products;
+
+SELECT 
+     MAX(CAST(unit_price AS REAL)) AS Max_Price,
+     MIN(CAST(unit_price AS REAL)) AS Min_Price
+FROM Products;
+
+
+SELECT COUNT(*) AS Total_Order
+FROM Orders;
+
+SELECT city , COUNT(*) AS Total_Customer
+FROM Customers
+GROUP BY city;
+
+SELECT category, COUNT(*) AS Total_Product
+FROM Products
+GROUP BY category;
+
+SELECT
+    category,
+    AVG(CAST(unit_price AS REAL)) AS Avg_Price
+FROM Products
+GROUP BY category;
+
+SELECT
+  order_status,
+  COUNT(*) AS Total_Order
+FROM Orders
+GROUP BY order_status;
+
+SELECT
+  category,
+  AVG(CAST(unit_price AS REAL)) AS Avg_Price
+FROM Products
+GROUP BY category
+HAVING AVG(CAST(unit_price AS REAL)) > 1000;
+
+SELECT
+    Orders.order_id,
+    Customers.customer_name
+FROM Orders
+INNER JOIN Customers
+ON Orders.customer_id = Customers.customer_id;
+
+SELECT
+    Products.product_name,
+    SUM(Order_Items.quantity) AS total_quantity_sold
+FROM Order_Items
+INNER JOIN Products
+ON Order_Items.product_id = Products.product_id
+GROUP BY Products.product_name;
+
+SELECT
+    Employees.employee_name,
+    Stores.store_name
+FROM Employees
+INNER JOIN Stores
+ON Employees.store_id = Stores.store_id;
+
+SELECT 
+    Orders.order_id,
+    Customers.customer_name,
+    Orders.order_date
+FROM Orders
+INNER JOIN Customers
+ON Orders.customer_id = Customers.customer_id;
+
+SELECT 
+   Customers.customer_name,
+   Orders.order_status,
+   Orders.order_id
+FROM Customers
+INNER JOIN Orders
+ON Customers.customer_id = Orders.customer_id;
+
+SELECT
+   Products.product_name,
+   Order_Items.quantity,
+   Order_Items.quantity,
+   Order_Items.unit_price
+FROM Order_Items
+INNER JOIN Products
+ON Order_Items.product_id = Products.product_id;
+
+
+SELECT
+   Customers.customer_name,
+   Payments.payment_method,
+   Orders.order_id,
+   Payments.amount
+FROM Orders
+INNER JOIN Customers
+ON Orders.customer_id = Customers.customer_id
+INNER JOIN Payments
+ON Orders.order_id = Payments.order_id;
+
+SELECT
+   Products.product_name,
+   SUM(
+       Order_Items.quantity *
+       Order_Items.unit_price *
+       (1 - Order_Items.discount_Pct / 100)
+   ) AS Total_Revenue
+FROM Order_Items
+INNER JOIN Products
+ON Order_Items.product_id = Products.product_id
+GROUP BY Products.product_name
+ORDER BY Total_Revenue DESC;
+
+SELECT
+   Customers.customer_name,
+   SUM(Payments.amount)AS Total_Spending
+FROM Customers
+INNER JOIN Orders
+ON Customers.customer_id = Orders.customer_id
+INNER JOIN Payments
+ON Orders.order_id = Payments.order_id
+GROUP BY Customers.customer_id, Customers.customer_name
+ORDER BY Total_Spending DESC
+LIMIT 5;
+
+SELECT
+    Products.product_name,
+    SUM(Order_Items.quantity) AS total_quantity_sold
+FROM Products
+INNER JOIN Order_Items
+ON Products.product_id = Order_Items.product_id
+GROUP BY Products.product_id, Products.product_name
+ORDER BY total_quantity_sold DESC
+LIMIT 5;
+
+SELECT
+    Stores.store_name,
+    SUM(
+        Order_Items.quantity *
+        Order_Items.unit_price *
+        (1 - Order_Items.discount_pct / 100.0)
+    ) AS total_revenue
+FROM Stores
+INNER JOIN Orders
+ON Stores.store_id = Orders.store_id
+INNER JOIN Order_Items
+ON Orders.order_id = Order_Items.order_id
+GROUP BY Stores.store_id, Stores.store_name
+ORDER BY total_revenue DESC;
+
+
+SELECT
+   Customers.customer_id,
+   Customers.customer_name
+FROM Customers
+LEFT JOIN Orders
+ON Customers.customer_id = Orders.customer_id
+WHERE Orders.order_id IS NULL;
+
+SELECT *
+FROM Products
+WHERE unit_price > (
+      SELECT AVG(unit_price)
+      FROM Products
+);
+
+SELECT 
+   customer_id,
+   SUM(unit_price) AS Total_Spending,
+   DENSE_RANK() OVER (
+          ORDER BY SUM(unit_price) DESC
+      ) AS Customer_Rank
+FROM Orders
+GROUP BY customer_id;
+
+PRAGMA table_info(Order_Items);
+
+SELECT
+    O.Customer_ID,
+    SUM(
+        OI.Quantity * OI.Unit_Price * (1 - OI.Discount_Pct / 100.0)
+    ) AS Total_Spending,
+    DENSE_RANK() OVER (
+        ORDER BY SUM(
+            OI.Quantity * OI.Unit_Price * (1 - OI.Discount_Pct / 100.0)
+        ) DESC
+    ) AS Customer_Rank
+FROM Orders O
+JOIN Order_Items OI
+ON O.Order_ID = OI.Order_ID
+GROUP BY O.Customer_ID;
+
+SELECT
+    Customer_ID,
+    MAX(Order_Date) AS Latest_Order_Date
+FROM Orders
+GROUP BY Customer_ID;
+
+SELECT
+   product_id,
+   product_name,
+   category,
+   unit_price,
+   RANK() OVER (
+     PARTITION BY category
+     ORDER BY unit_price DESC
+   ) AS Product_Rank
+FROM Products;
+
+SELECT
+    Order_ID,
+    Customer_ID,
+    Order_Date,
+    ROW_NUMBER() OVER (
+        PARTITION BY Customer_ID
+        ORDER BY Order_Date
+    ) AS Order_Number
+FROM Orders;
+
+SELECT
+    O.Order_ID,
+    O.Customer_ID,
+    O.Order_Date,
+    SUM(
+        OI.Quantity * OI.Unit_Price *
+        (1 - OI.Discount_Pct / 100.0)
+    ) OVER (
+        PARTITION BY O.Customer_ID
+    ) AS Total_Customer_Spending
+FROM Orders O
+JOIN Order_Items OI
+ON O.Order_ID = OI.Order_ID;
+
+
+SELECT
+    Product_ID,
+    Product_Name,
+    Category,
+    unit_price,
+    AVG(unit_price) OVER (
+        PARTITION BY Category
+    ) AS Average_Category_Price
+FROM Products;
+
+
+SELECT
+    Order_ID,
+    Customer_ID,
+    Order_Date
+FROM (
+    SELECT
+        Order_ID,
+        Customer_ID,
+        Order_Date,
+        ROW_NUMBER() OVER (
+            PARTITION BY Customer_ID
+            ORDER BY Order_Date DESC
+        ) AS Row_Num
+    FROM Orders
+)
+WHERE Row_Num = 1;
+    
+    
