@@ -1,0 +1,21 @@
+product_id,product_name,category,unit_price,stock_quantity
+1,Wireless Mouse,Electronics,799,120
+2,Mechanical Keyboard,Electronics,2499,55
+3,USB-C Hub,Electronics,1899,70
+4,Bluetooth Speaker,Electronics,3299,40
+5,Notebook Set,Stationery,249,200
+6,Gel Pen Pack,Stationery,149,300
+7,Desk Organizer,Stationery,499,100
+8,Water Bottle,Lifestyle,599,150
+9,Yoga Mat,Fitness,999,80
+10,Resistance Bands,Fitness,399,110
+11,Running Shoes,Footwear,2999,45
+12,Casual Sneakers,Footwear,2199,60
+13,Cotton T-Shirt,Clothing,699,130
+14,Denim Jeans,Clothing,1799,75
+15,Backpack,Bags,1499,65
+16,Laptop Sleeve,Bags,899,90
+17,Coffee Maker,Home,4599,25
+18,Table Lamp,Home,1299,50
+19,Cookware Set,Home,3899,30
+20,Face Moisturizer,Beauty,549,140
